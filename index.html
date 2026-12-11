@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>健保一指通｜智慧保健品管理 App</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --accent-light: #e0f2fe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans TC", Arial, sans-serif;
+      background-color: #cbd5e1;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* 手機模擬外框 */
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 880px;
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    @media (min-width: 480px) {
+      .phone-frame {
+        height: 92vh;
+        border-radius: 32px;
+        border: 8px solid #1e293b;
+      }
+    }
+
+    /* 頂部標題列 */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      color: #ffffff;
+      padding: 16px 18px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.2);
+      z-index: 10;
+    }
+
+    .app-title-group h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-title-group p {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .summary-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      padding: 7px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .summary-btn:active {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* 主內容捲動區 */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 28px;
+      scroll-behavior: smooth;
+    }
+
+    .tab-page {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 卡片元件 */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 13px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-header.collapsible {
+      cursor: pointer;
+      margin-bottom: 0;
+      user-select: none;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .badge-primary { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-accent { background: var(--accent-light); color: #0369a1; }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-neutral { background: #f1f5f9; color: #475569; }
+
+    .collapsible-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .collapsible-body.collapsed {
+      display: none;
+    }
+
+    /* 表單與輸入框 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .input-box:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    /* 移除數字輸入框預設箭頭以擴大顯示空間 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* 加寬版血壓雙欄輸入列 */
+    .bp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+    }
+
+    .bp-row:focus-within {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .bp-input {
+      flex: 1;
+      min-width: 88px;
+      width: 100%;
+      padding: 8px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .bp-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .bp-slash {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .bp-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* 標籤按鈕 (Chips) */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .chip.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    /* 生活狀態四大獨立子區塊 */
+    .lifestyle-subbox {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-bottom: 9px;
+    }
+
+    .lifestyle-subbox:last-child {
+      margin-bottom: 0;
+    }
+
+    .lifestyle-subtitle {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 藥物標籤 */
+    .med-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .med-tag {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .med-tag button {
+      background: none;
+      border: none;
+      color: #b45309;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 9px;
+      width: auto;
+    }
+
+    /* 警報框 */
+    .alert-box {
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .alert-info {
+      background: var(--accent-light);
+      border: 1px solid #bae6fd;
+      color: #075985;
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    /* 產品推薦卡片 */
+    .product-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #ffffff;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .product-card.selected {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    .product-card.blocked {
+      border-color: #fecaca;
+      background: #fff5f5;
+      opacity: 0.88;
+    }
+
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .product-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .product-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .reason-pill {
+      margin-top: 8px;
+      background: #f1f5f9;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    /* 追蹤時段分組 */
+    .meal-group {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .meal-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dose-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dose-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .dose-item.taken {
+      background: var(--success-bg);
+      border-color: #6ee7b7;
+    }
+
+    /* 進度條 */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 7px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* 底部導覽列 */
+    .bottom-nav {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    /* Modal 彈出視窗 */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-height: 85%;
+      border-radius: 22px;
+      padding: 18px;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: absolute;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- 頂部標題列 -->
+    <header class="app-header">
+      <div class="app-title-group">
+        <h1>🩺 健保一指通</h1>
+        <p>個人化智慧保健品與生理追蹤管理</p>
+      </div>
+      <button class="summary-btn" onclick="openDoctorModal()">📋 回診醫師摘要</button>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="main-content" id="mainScroll">
+
+      <!-- ==================== 分頁 1：自身狀況 ==================== -->
+      <section id="page-profile" class="tab-page active">
+        <!-- 基本體位與生命徵象 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📏 基本體位與生命徵象</span>
+            <span class="badge badge-primary" id="bmiBadge">BMI 24.2 正常</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label"><span>生理性別</span></label>
+              <select id="genderInput" class="input-box" onchange="updateVitals()">
+                <option value="female">女性</option>
+                <option value="male">男性</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                <span>腰圍 (cm)</span>
+                <span id="waistStatus" class="badge badge-warning">偏高</span>
+              </label>
+              <input type="number" id="waistInput" class="input-box" value="82" oninput="updateVitals()" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label"><span>身高 (cm)</span></label>
+              <input type="number" id="heightInput" class="input-box" value="162" oninput="updateVitals()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>體重 (kg)</span></label>
+              <input type="number" id="weightInput" class="input-box" value="63.5" step="0.1" oninput="updateVitals()" />
+            </div>
+          </div>
+
+          <!-- 獨立加寬版收縮壓 / 舒張壓欄位 -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>血壓：收縮壓 / 舒張壓</span>
+              <span id="bpStatus" class="badge badge-warning">血壓偏高</span>
+            </label>
+            <div class="bp-row">
+              <input type="number" id="sbpInput" class="bp-input" value="132" placeholder="收縮壓" aria-label="收縮壓" oninput="updateVitals()" />
+              <span class="bp-slash">/</span>
+              <input type="number" id="dbpInput" class="bp-input" value="84" placeholder="舒張壓" aria-label="舒張壓" oninput="updateVitals()" />
+              <span class="bp-unit">mmHg</span>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">
+                <span>心率 (bpm)</span>
+                <span id="hrStatus" class="badge badge-success">正常</span>
+              </label>
+              <input type="number" id="hrInput" class="input-box" value="76" oninput="updateVitals()" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">
+                <span>體溫 (°C)</span>
+                <span id="tempStatus" class="badge badge-success">正常</span>
+              </label>
+              <input type="number" id="tempInput" class="input-box" value="36.6" step="0.1" oninput="updateVitals()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 慢性疾病史 (可收合摘要卡片) -->
+        <div class="card">
+          <div class="card-header collapsible" onclick="toggleCollapse('chronicBody')">
+            <span class="card-title">🏥 慢性疾病史</span>
+            <span class="badge badge-accent" id="chronicCountBadge">已選 2 項 ▾</span>
+          </div>
+          <div id="chronicBody" class="collapsible-body">
+            <div class="chip-group" id="chronicChips"></div>
+          </div>
+        </div>
+
+        <!-- 目前使用藥物 (可收合摘要卡片) -->
+        <div class="card">
+          <div class="card-header collapsible" onclick="toggleCollapse('medBody')">
+            <span class="card-title">💊 目前使用藥物（處方/成藥）</span>
+            <span class="badge badge-warning" id="medCountBadge">已登錄 2 種 ▾</span>
+          </div>
+          <div id="medBody" class="collapsible-body">
+            <div class="med-list" id="medTagList"></div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="newMedInput" class="input-box" placeholder="輸入藥名（如：降血壓藥、胃藥）" />
+              <button class="btn btn-outline btn-sm" onclick="addMedication()">＋新增</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 日常生活狀態 (拆分為四大獨立分區) -->
+        <div class="card">
+          <div class="card-header collapsible" onclick="toggleCollapse('lifestyleBody')">
+            <span class="card-title">🌿 日常生活狀態評估</span>
+            <span class="badge badge-primary" id="lifestyleCountBadge">已選 6 項 ▾</span>
+          </div>
+          <div id="lifestyleBody" class="collapsible-body">
+            <div class="lifestyle-subbox">
+              <div class="lifestyle-subtitle">🌙 ① 作息與睡眠</div>
+              <div class="chip-group" id="lifeSleepChips"></div>
+            </div>
+            <div class="lifestyle-subbox">
+              <div class="lifestyle-subtitle">🥗 ② 飲食習慣</div>
+              <div class="chip-group" id="lifeDietChips"></div>
+            </div>
+            <div class="lifestyle-subbox">
+              <div class="lifestyle-subtitle">🏃 ③ 工作與活動量</div>
+              <div class="chip-group" id="lifeActivityChips"></div>
+            </div>
+            <div class="lifestyle-subbox">
+              <div class="lifestyle-subtitle">🧠 ④ 身心壓力與其他</div>
+              <div class="chip-group" id="lifeStressChips"></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goTab('labs')">儲存自身狀況，前往檢驗報告 ➔</button>
+      </section>
+
+      <!-- ==================== 分頁 2：檢驗報告 ==================== -->
+      <section id="page-labs" class="tab-page">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🧪 新增檢驗檢查數值</span>
+            <span class="badge badge-accent">同步推薦依據</span>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label"><span>檢驗項目</span></label>
+              <select id="labNameSelect" class="input-box">
+                <option value="25-OH 維生素 D|ng/mL|<30 偏低">25-OH 維生素 D</option>
+                <option value="三酸甘油酯 (TG)|mg/dL|≥150 偏高">三酸甘油酯 (TG)</option>
+                <option value="低密度膽固醇 (LDL)|mg/dL|≥130 偏高">低密度膽固醇 (LDL)</option>
+                <option value="糖化血色素 (HbA1c)|%|≥5.7 偏高">糖化血色素 (HbA1c)</option>
+                <option value="血清鐵蛋白 (Ferritin)|ng/mL|<30 偏低">血清鐵蛋白 (Ferritin)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>檢驗數值</span></label>
+              <input type="number" id="labValueInput" class="input-box" placeholder="例如：22" step="0.1" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="labStatusSelect" class="input-box" style="flex:1;">
+              <option value="abnormal">異常（偏高 / 偏低）</option>
+              <option value="normal">正常範圍</option>
+            </select>
+            <button class="btn btn-accent btn-sm" onclick="addLabReport()">＋加入報告</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📂 歷次檢驗紀錄查詢</span>
+            <span class="badge badge-neutral" id="labTotalBadge">共 3 筆</span>
+          </div>
+          <div class="form-group">
+            <input type="text" id="labSearchInput" class="input-box" placeholder="🔍 搜尋檢驗項目（如：維生素、三酸甘油酯）" oninput="renderLabs()" />
+          </div>
+          <div id="labListContainer"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goTab('recommend')">整合狀況與檢驗，查看推薦產品 ➔</button>
+      </section>
+
+      <!-- ==================== 分頁 3：推薦產品 ==================== -->
+      <section id="page-recommend" class="tab-page">
+        <div class="alert-box alert-info">
+          <span>💡</span>
+          <div id="recommendSummaryText">系統已整合您的生理數值、目前用藥與檢驗異常指標進行雙重比對。</div>
+        </div>
+
+        <div id="interactionWarningBox" class="alert-box alert-danger" style="display:none;">
+          <span>⚠️</span>
+          <div id="interactionWarningText"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🎯 雙重數據精準推薦清單</span>
+            <span class="badge badge-primary" id="selectedProdBadge">已選 3 項</span>
+          </div>
+          <div id="productListContainer"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goTab('tracking')">確認清單，開始每日服用追蹤 ➔</button>
+      </section>
+
+      <!-- ==================== 分頁 4：服用追蹤 ==================== -->
+      <section id="page-tracking" class="tab-page">
+        <!-- 兩週累積進度條 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📅 兩週動態評估週期</span>
+            <span class="badge badge-primary" id="cycleDayBadge">第 13 / 14 天</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="cycleProgressFill" style="width: 92.8%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); margin-top:4px;">
+            <span>累積滿 14 天將解鎖 AI 調整建議</span>
+            <button class="btn btn-outline btn-sm" onclick="simulateDay14()">⚡ 模擬第 14 天</button>
+          </div>
+        </div>
+
+        <!-- Step A：今日服用前自我登記 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📝 Step A：今日服用前自我登記</span>
+            <span class="badge badge-warning" id="preCheckBadge">尚未登記</span>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label"><span>今日收縮壓 (mmHg)</span></label>
+              <input type="number" id="todaySbpInput" class="bp-input" value="124" />
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>今日心率 (bpm)</span></label>
+              <input type="number" id="todayHrInput" class="bp-input" value="72" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label"><span>今日體溫 (°C)</span></label>
+              <input type="number" id="todayTempInput" class="input-box" value="36.5" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>精神狀態 (1~5分)</span></label>
+              <select id="todayEnergyInput" class="input-box">
+                <option value="4">4 分（精神不錯）</option>
+                <option value="5">5 分（精力充沛）</option>
+                <option value="3">3 分（普通一般）</option>
+                <option value="2">2 分（有些疲倦）</option>
+                <option value="1">1 分（非常疲勞）</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"><span>今日自覺不適或身體備註</span></label>
+            <input type="text" id="todayNoteInput" class="input-box" value="無明顯不適，睡眠品質較上週穩定" />
+          </div>
+          <button class="btn btn-accent" id="completePreCheckBtn" onclick="completePreCheck()">✔ 完成今日服用前登記（解鎖打卡）</button>
+        </div>
+
+        <!-- Step B：早／午／晚三餐時段分組打卡 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⏰ Step B：三餐分時段服用打卡</span>
+            <span class="badge badge-neutral" id="doseProgressBadge">0 / 3 已服用</span>
+          </div>
+          <div id="trackingLockNotice" class="alert-box alert-info" style="margin-bottom:10px;">
+            <span>🔒</span>
+            <div>請先完成上方「Step A 今日服用前自我登記」，即可解鎖今日各時段保健品打卡。</div>
+          </div>
+          <div id="mealGroupsContainer"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goTab('ai')">查看 AI 兩週綜合分析與衛教 ➔</button>
+      </section>
+
+      <!-- ==================== 分頁 5：AI 與衛教 ==================== -->
+      <section id="page-ai" class="tab-page">
+        <!-- 14 天生理與疲勞度趨勢折線圖 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📈 近 14 天收縮壓與精神趨勢</span>
+            <span class="badge badge-success">逐步改善</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px; display:flex; gap:14px;">
+            <span><strong style="color:#0f766e;">● 收縮壓</strong>（132 → 124 mmHg）</span>
+            <span><strong style="color:#0284c7;">● 精神分數</strong>（2 → 4 分）</span>
+          </div>
+          <svg viewBox="0 0 340 125" style="width:100%; height:auto; background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0;">
+            <!-- 背景格線 -->
+            <line x1="30" y1="25" x2="320" y2="25" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="30" y1="60" x2="320" y2="60" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <line x1="30" y1="95" x2="320" y2="95" stroke="#e2e8f0" stroke-dasharray="3,3" />
+            <!-- 收縮壓折線 (下降趨勢) -->
+            <polyline fill="none" stroke="#0f766e" stroke-width="2.5"
+              points="35,28 80,32 125,38 170,45 215,52 260,56 310,62" />
+            <circle cx="35" cy="28" r="3.5" fill="#0f766e" />
+            <circle cx="170" cy="45" r="3.5" fill="#0f766e" />
+            <circle cx="310" cy="62" r="4" fill="#0f766e" />
+            <text x="28" y="20" font-size="10" fill="#0f766e" font-weight="bold">132</text>
+            <text x="298" y="54" font-size="10" fill="#0f766e" font-weight="bold">124</text>
+
+            <!-- 精神分數折線 (上升趨勢) -->
+            <polyline fill="none" stroke="#0284c7" stroke-width="2.5"
+              points="35,92 80,88 125,80 170,70 215,60 260,50 310,38" />
+            <circle cx="35" cy="92" r="3.5" fill="#0284c7" />
+            <circle cx="170" cy="70" r="3.5" fill="#0284c7" />
+            <circle cx="310" cy="38" r="4" fill="#0284c7" />
+            <text x="28" y="106" font-size="10" fill="#0284c7" font-weight="bold">2分</text>
+            <text x="300" y="30" font-size="10" fill="#0284c7" font-weight="bold">4分</text>
+
+            <!-- X軸天數標籤 -->
+            <text x="28" y="118" font-size="9.5" fill="#64748b">第1天</text>
+            <text x="158" y="118" font-size="9.5" fill="#64748b">第7天</text>
+            <text x="295" y="118" font-size="9.5" fill="#64748b">第14天</text>
+          </svg>
+        </div>
+
+        <!-- AI 兩週綜合分析與動態調整建議 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🤖 AI 兩週綜合分析與調整建議</span>
+            <span class="badge badge-primary" id="aiStatusBadge">待滿 14 天</span>
+          </div>
+
+          <div class="alert-box alert-success" style="margin-bottom:10px;">
+            <span>✅</span>
+            <div>
+              <strong>建議維持：高純度植物固醇 + 維生素 D3 1000 IU</strong><br/>
+              連續兩週打卡率達 92%，且與抗凝血劑無出血交互作用風險，建議持續補充並於 3 個月後複檢血脂與維生素 D。
+            </div>
+          </div>
+
+          <div class="alert-box alert-info" style="margin-bottom:10px;">
+            <span>🔄</span>
+            <div>
+              <strong>建議調整時段：緩釋活性維生素 B 群</strong><br/>
+              紀錄顯示您有 2 次反映「晚餐後服用 B 群較易淺眠」，建議將其調整至<strong>「🌅 早餐後」</strong>服用，有助白天提神並避免影響夜間睡眠。
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="applyAiBtn" onclick="applyAiAdjustment()">✨ 一鍵套用時段調整至每日清單</button>
+        </div>
+
+        <!-- 個人化護理衛教與用藥安全 -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🩺 個人化護理衛教叮嚀</span>
+          </div>
+          <ul style="padding-left:18px; font-size:13px; color:#334155; line-height:1.65;">
+            <li><strong>中西藥與保健品間隔原則</strong>：若同時服用處方西藥（如抗凝血劑或降血壓藥），保健品建議與西藥間隔至少 <strong>1～2 小時</strong>，避免影響吸收或產生交互作用。</li>
+            <li><strong>脂溶性維生素隨餐服用</strong>：維生素 D3 與植物固醇屬脂溶性營養素，隨含油脂的正餐（如午餐）一起吃，吸收率最佳。</li>
+            <li><strong>異常就醫警訊</strong>：若每日自我登記時發現收縮壓持續 ≥ 140 mmHg、出現不明原因瘀青或牙齦出血，請攜帶「回診醫師摘要」提早就醫。</li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 底部導覽列 -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="profile" onclick="goTab('profile')">
+        <span class="nav-icon">🩺</span>
+        <span>自身狀況</span>
+      </button>
+      <button class="nav-item" data-tab="labs" onclick="goTab('labs')">
+        <span class="nav-icon">🧪</span>
+        <span>檢驗報告</span>
+      </button>
+      <button class="nav-item" data-tab="recommend" onclick="goTab('recommend')">
+        <span class="nav-icon">🎯</span>
+        <span>推薦產品</span>
+      </button>
+      <button class="nav-item" data-tab="tracking" onclick="goTab('tracking')">
+        <span class="nav-icon">⏰</span>
+        <span>服用追蹤</span>
+      </button>
+      <button class="nav-item" data-tab="ai" onclick="goTab('ai')">
+        <span class="nav-icon">🤖</span>
+        <span>AI與衛教</span>
+      </button>
+    </nav>
+
+    <!-- 回診醫師一頁摘要彈窗 -->
+    <div class="modal-backdrop" id="doctorModal" onclick="closeDoctorModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="font-size:16px; font-weight:700; color:var(--primary-dark);">📋 門診醫師／藥師一頁健康摘要</h3>
+          <button onclick="closeDoctorModal()" style="background:#f1f5f9; border:none; width:28px; height:28px; border-radius:50%; font-weight:700; cursor:pointer;">✕</button>
+        </div>
+        <div id="doctorSummaryContent" style="font-size:13px; line-height:1.6; color:#1e293b;"></div>
+        <button class="btn btn-primary" style="margin-top:14px;" onclick="closeDoctorModal()">關閉摘要視窗</button>
+      </div>
+    </div>
+
+    <!-- Toast 訊息提示 -->
+    <div class="toast" id="toastBox"></div>
+  </div>
+
+  <script>
+    // ==================== 狀態資料 ====================
+    const state = {
+      chronicOptions: ["高血壓", "高血脂", "糖尿病", "心血管疾病", "腎臟病", "肝病", "骨質疏鬆", "無慢性病"],
+      selectedChronic: new Set(["高血壓", "高血脂"]),
+      medications: ["阿斯匹靈 (抗凝血劑)", "降血脂藥 (Statin)"],
+      lifestyleGroups: {
+        sleep: {
+          el: "lifeSleepChips",
+          options: ["經常熬夜", "睡眠不足(<6h)", "淺眠易醒", "輪班作息", "規律充足"],
+          selected: new Set(["經常熬夜", "淺眠易醒"])
+        },
+        diet: {
+          el: "lifeDietChips",
+          options: ["外食族", "蔬果攝取少", "常喝咖啡/茶", "愛吃油炸甜食", "少喝水"],
+          selected: new Set(["外食族", "蔬果攝取少"])
+        },
+        activity: {
+          el: "lifeActivityChips",
+          options: ["久坐辦公", "重度使用3C", "幾乎無運動", "久站搬重物", "每週規律運動"],
+          selected: new Set(["久坐辦公", "重度使用3C"])
+        },
+        stress: {
+          el: "lifeStressChips",
+          options: ["工作/課業壓力大", "容易疲勞精神差", "換季易過敏", "情緒緊繃"],
+          selected: new Set(["工作/課業壓力大"])
+        }
+      },
+      labs: [
+        { name: "25-OH 維生素 D", value: "18.5", unit: "ng/mL", status: "abnormal", note: "偏低（建議 ≥30 ng/mL）", date: "2026-12-01" },
+        { name: "三酸甘油酯 (TG)", value: "185", unit: "mg/dL", status: "abnormal", note: "偏高（建議 <150 mg/dL）", date: "2026-12-01" },
+        { name: "糖化血色素 (HbA1c)", value: "5.4", unit: "%", status: "normal", note: "正常範圍（<5.7%）", date: "2026-12-01" }
+      ],
+      products: [
+        {
+          id: "vitd",
+          name: "非活性維生素 D3 (1000 IU)",
+          dose: "每日 1 粒",
+          meal: "lunch",
+          reason: "檢驗顯示 25-OH 維生素 D 為 18.5 ng/mL（偏低），且日常久坐室內日照不足。",
+          selected: true,
+          taken: false,
+          missReason: ""
+        },
+        {
+          id: "sterol",
+          name: "高純度植物固醇複方",
+          dose: "每日 2 粒",
+          meal: "lunch",
+          reason: "三酸甘油酯偏高（185 mg/dL）且為外食族；此配方不影響抗凝血功能，安全性高。",
+          selected: true,
+          taken: false,
+          missReason: ""
+        },
+        {
+          id: "bcomplex",
+          name: "緩釋活性維生素 B 群",
+          dose: "每日 1 錠",
+          meal: "dinner",
+          reason: "針對經常熬夜、高壓與重度使用 3C 族群，協助能量代謝與神經系統穩定。",
+          selected: true,
+          taken: false,
+          missReason: ""
+        },
+        {
+          id: "fishoil",
+          name: "高濃度 Omega-3 魚油 (EPA+DHA)",
+          dose: "每日 2 顆",
+          meal: "dinner",
+          reason: "雖有助調節三酸甘油酯，但與「抗凝血劑／阿斯匹靈」併用可能增加出血風險。",
+          selected: false,
+          taken: false,
+          missReason: ""
+        }
+      ],
+      cycleDay: 13,
+      preCheckDone: false,
+      aiApplied: false
+    };
+
+    // ==================== 初始化與導覽 ====================
+    function init() {
+      renderChips();
+      renderMedications();
+      updateVitals();
+      renderLabs();
+      renderRecommendations();
+      renderTracking();
+    }
+
+    function goTab(tabId) {
+      document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + tabId).classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+
+      document.getElementById("mainScroll").scrollTop = 0;
+
+      if (tabId === "recommend") renderRecommendations();
+      if (tabId === "tracking") renderTracking();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      setTimeout(() => box.classList.remove("show"), 2300);
+    }
+
+    function toggleCollapse(bodyId) {
+      const el = document.getElementById(bodyId);
+      el.classList.toggle("collapsed");
+    }
+
+    // ==================== 分頁 1：自身狀況 ====================
+    function updateVitals() {
+      const gender = document.getElementById("genderInput").value;
+      const h = parseFloat(document.getElementById("heightInput").value) || 0;
+      const w = parseFloat(document.getElementById("weightInput").value) || 0;
+      const waist = parseFloat(document.getElementById("waistInput").value) || 0;
+      const sbp = parseFloat(document.getElementById("sbpInput").value) || 0;
+      const dbp = parseFloat(document.getElementById("dbpInput").value) || 0;
+      const hr = parseFloat(document.getElementById("hrInput").value) || 0;
+      const temp = parseFloat(document.getElementById("tempInput").value) || 0;
+
+      // BMI 計算
+      const bmiBadge = document.getElementById("bmiBadge");
+      if (h > 0 && w > 0) {
+        const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+        let label = "正常";
+        let cls = "badge-success";
+        if (bmi < 18.5) { label = "過輕"; cls = "badge-warning"; }
+        else if (bmi >= 24 && bmi < 27) { label = "過重"; cls = "badge-warning"; }
+        else if (bmi >= 27) { label = "肥胖"; cls = "badge-danger"; }
+        bmiBadge.className = "badge " + cls;
+        bmiBadge.textContent = `BMI ${bmi} ${label}`;
+      }
+
+      // 腰圍判讀 (男 >=90, 女 >=80)
+      const waistStatus = document.getElementById("waistStatus");
+      const waistLimit = gender === "male" ? 90 : 80;
+      if (waist >= waistLimit) {
+        waistStatus.className = "badge badge-warning";
+        waistStatus.textContent = `偏高 (≥${waistLimit})`;
+      } else {
+        waistStatus.className = "badge badge-success";
+        waistStatus.textContent = "正常";
+      }
+
+      // 血壓判讀
+      const bpStatus = document.getElementById("bpStatus");
+      if (sbp >= 140 || dbp >= 90) {
+        bpStatus.className = "badge badge-danger";
+        bpStatus.textContent = "高血壓警示";
+      } else if (sbp >= 120 || dbp >= 80) {
+        bpStatus.className = "badge badge-warning";
+        bpStatus.textContent = "血壓偏高";
+      } else {
+        bpStatus.className = "badge badge-success";
+        bpStatus.textContent = "正常";
+      }
+
+      // 心率判讀
+      const hrStatus = document.getElementById("hrStatus");
+      if (hr > 100 || (hr > 0 && hr < 60)) {
+        hrStatus.className = "badge badge-warning";
+        hrStatus.textContent = hr > 100 ? "偏快" : "偏慢";
+      } else {
+        hrStatus.className = "badge badge-success";
+        hrStatus.textContent = "正常";
+      }
+
+      // 體溫判讀
+      const tempStatus = document.getElementById("tempStatus");
+      if (temp >= 37.5) {
+        tempStatus.className = "badge badge-danger";
+        tempStatus.textContent = "發燒/偏高";
+      } else {
+        tempStatus.className = "badge badge-success";
+        tempStatus.textContent = "正常";
+      }
+    }
+
+    function renderChips() {
+      // 慢性病
+      const cContainer = document.getElementById("chronicChips");
+      cContainer.innerHTML = "";
+      state.chronicOptions.forEach(opt => {
+        const chip = document.createElement("div");
+        chip.className = "chip" + (state.selectedChronic.has(opt) ? " selected" : "");
+        chip.textContent = opt;
+        chip.onclick = () => {
+          if (opt === "無慢性病") {
+            state.selectedChronic.clear();
+            state.selectedChronic.add("無慢性病");
+          } else {
+            state.selectedChronic.delete("無慢性病");
+            state.selectedChronic.has(opt) ? state.selectedChronic.delete(opt) : state.selectedChronic.add(opt);
+          }
+          renderChips();
+        };
+        cContainer.appendChild(chip);
+      });
+      document.getElementById("chronicCountBadge").textContent = `已選 ${state.selectedChronic.size} 項 ▾`;
+
+      // 四大生活型態獨立區塊
+      let totalLife = 0;
+      Object.values(state.lifestyleGroups).forEach(group => {
+        totalLife += group.selected.size;
+        const container = document.getElementById(group.el);
+        container.innerHTML = "";
+        group.options.forEach(opt => {
+          const chip = document.createElement("div");
+          chip.className = "chip" + (group.selected.has(opt) ? " selected" : "");
+          chip.textContent = opt;
+          chip.onclick = () => {
+            group.selected.has(opt) ? group.selected.delete(opt) : group.selected.add(opt);
+            renderChips();
+          };
+          container.appendChild(chip);
+        });
+      });
+      document.getElementById("lifestyleCountBadge").textContent = `已選 ${totalLife} 項 ▾`;
+    }
+
+    function renderMedications() {
+      const list = document.getElementById("medTagList");
+      list.innerHTML = "";
+      state.medications.forEach((med, idx) => {
+        const tag = document.createElement("span");
+        tag.className = "med-tag";
+        tag.innerHTML = `${med} <button onclick="removeMedication(${idx})" title="移除">×</button>`;
+        list.appendChild(tag);
+      });
+      document.getElementById("medCountBadge").textContent = `已登錄 ${state.medications.length} 種 ▾`;
+    }
+
+    function addMedication() {
+      const input = document.getElementById("newMedInput");
+      const val = input.value.trim();
+      if (!val) return;
+      state.medications.push(val);
+      input.value = "";
+      renderMedications();
+      showToast("已新增用藥紀錄：" + val);
+    }
+
+    function removeMedication(idx) {
+      state.medications.splice(idx, 1);
+      renderMedications();
+    }
+
+    // ==================== 分頁 2：檢驗報告 ====================
+    function addLabReport() {
+      const raw = document.getElementById("labNameSelect").value.split("|");
+      const val = document.getElementById("labValueInput").value.trim();
+      const status = document.getElementById("labStatusSelect").value;
+      if (!val) {
+        showToast("請先輸入檢驗數值");
+        return;
+      }
+      state.labs.unshift({
+        name: raw[0],
+        value: val,
+        unit: raw[1],
+        status: status,
+        note: status === "abnormal" ? `異常指標（參考：${raw[2]}）` : "數值落於正常參考範圍",
+        date: "2026-12-11"
+      });
+      document.getElementById("labValueInput").value = "";
+      renderLabs();
+      showToast("已新增檢驗報告：" + raw[0]);
+    }
+
+    function renderLabs() {
+      const keyword = (document.getElementById("labSearchInput").value || "").trim().toLowerCase();
+      const container = document.getElementById("labListContainer");
+      const filtered = state.labs.filter(l => l.name.toLowerCase().includes(keyword));
+      document.getElementById("labTotalBadge").textContent = `共 ${filtered.length} 筆`;
+
+      container.innerHTML = filtered.map(item => `
+        <div style="border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; background:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13.5px; color:var(--text);">${item.name}</strong>
+            <span class="badge ${item.status === 'abnormal' ? 'badge-danger' : 'badge-success'}">
+              ${item.value} ${item.unit}（${item.status === 'abnormal' ? '異常' : '正常'}）
+            </span>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:4px; display:flex; justify-content:space-between;">
+            <span>${item.note}</span>
+            <span>${item.date}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ==================== 分頁 3：推薦產品 ====================
+    function hasAnticoagulant() {
+      return state.medications.some(m =>
+        m.includes("抗凝血") || m.includes("阿斯匹靈") || m.toLowerCase().includes("aspirin") || m.toLowerCase().includes("warfarin")
+      );
+    }
+
+    function renderRecommendations() {
+      const hasAnti = hasAnticoagulant();
+      const warningBox = document.getElementById("interactionWarningBox");
+      const warningText = document.getElementById("interactionWarningText");
+
+      if (hasAnti) {
+        warningBox.style.display = "flex";
+        warningText.innerHTML = `<strong>用藥安全交互作用攔截：</strong>偵測到您正在使用「抗凝血劑／阿斯匹靈」，已自動鎖定高濃度魚油（避免增加出血風險），並為您改薦安全的「高純度植物固醇複方」。`;
+      } else {
+        warningBox.style.display = "none";
+      }
+
+      const container = document.getElementById("productListContainer");
+      container.innerHTML = "";
+
+      state.products.forEach(prod => {
+        const isBlocked = prod.id === "fishoil" && hasAnti;
+        if (isBlocked) prod.selected = false;
+
+        const card = document.createElement("div");
+        card.className = "product-card" + (isBlocked ? " blocked" : (prod.selected ? " selected" : ""));
+        card.innerHTML = `
+          <div class="product-top">
+            <div>
+              <div class="product-name">${prod.name}</div>
+              <div class="product-meta">建議劑量：${prod.dose} ｜ 建議時段：${getMealLabel(prod.meal)}</div>
+            </div>
+            ${isBlocked
+              ? `<span class="badge badge-danger">交互作用鎖定</span>`
+              : `<button class="btn btn-sm ${prod.selected ? 'btn-primary' : 'btn-outline'}" onclick="toggleProduct('${prod.id}')">
+                  ${prod.selected ? '✔ 已加入清單' : '＋ 選擇加入'}
+                 </button>`
+            }
+          </div>
+          <div class="reason-pill"><strong>推薦依據：</strong>${prod.reason}</div>
+        `;
+        container.appendChild(card);
+      });
+
+      const selectedCount = state.products.filter(p => p.selected).length;
+      document.getElementById("selectedProdBadge").textContent = `已選 ${selectedCount} 項`;
+    }
+
+    function toggleProduct(id) {
+      const prod = state.products.find(p => p.id === id);
+      if (!prod) return;
+      prod.selected = !prod.selected;
+      renderRecommendations();
+      renderTracking();
+    }
+
+    function getMealLabel(meal) {
+      if (meal === "breakfast") return "🌅 早餐後";
+      if (meal === "lunch") return "☀️ 午餐隨餐";
+      return "🌙 晚餐後";
+    }
+
+    // ==================== 分頁 4：服用追蹤 ====================
+    function completePreCheck() {
+      state.preCheckDone = true;
+      const badge = document.getElementById("preCheckBadge");
+      badge.className = "badge badge-success";
+      badge.textContent = "今日已完成登記";
+
+      const btn = document.getElementById("completePreCheckBtn");
+      btn.textContent = "✔ 已登記今日狀況（可隨時更新數值）";
+      btn.className = "btn btn-outline";
+
+      document.getElementById("trackingLockNotice").style.display = "none";
+      renderTracking();
+      showToast("今日服用前狀況已登記，已解鎖三餐打卡！");
+    }
+
+    function simulateDay14() {
+      state.cycleDay = 14;
+      document.getElementById("cycleDayBadge").textContent = "第 14 / 14 天（已滿兩週）";
+      document.getElementById("cycleDayBadge").className = "badge badge-success";
+      document.getElementById("cycleProgressFill").style.width = "100%";
+
+      const aiBadge = document.getElementById("aiStatusBadge");
+      aiBadge.className = "badge badge-success";
+      aiBadge.textContent = "已滿 14 天可調整";
+
+      showToast("已模擬累積滿 14 天紀錄，AI 調整建議已就緒！");
+    }
+
+    function renderTracking() {
+      const selectedProds = state.products.filter(p => p.selected);
+      const takenCount = selectedProds.filter(p => p.taken).length;
+      document.getElementById("doseProgressBadge").textContent = `${takenCount} / ${selectedProds.length} 已服用`;
+
+      const meals = [
+        { key: "breakfast", title: "🌅 早餐後" },
+        { key: "lunch", title: "☀️ 午餐隨餐" },
+        { key: "dinner", title: "🌙 晚餐後" }
+      ];
+
+      const container = document.getElementById("mealGroupsContainer");
+      container.innerHTML = "";
+
+      meals.forEach(m => {
+        const items = selectedProds.filter(p => p.meal === m.key);
+        if (items.length === 0) return;
+
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "meal-group";
+        groupDiv.innerHTML = `
+          <div class="meal-header">
+            <span class="meal-title">${m.title}（${items.length} 項）</span>
+            <button class="btn btn-outline btn-sm" ${!state.preCheckDone ? 'disabled style="opacity:0.45;"' : ''} onclick="takeAllInMeal('${m.key}')">
+              一鍵本餐打卡
+            </button>
+          </div>
+          ${items.map(item => `
+            <div class="dose-item ${item.taken ? 'taken' : ''}">
+              <div>
+                <div style="font-size:13px; font-weight:700; color:var(--text);">${item.name}</div>
+                <div style="font-size:11.5px; color:var(--muted);">${item.dose}${item.missReason ? ' ｜ 漏服原因：' + item.missReason : ''}</div>
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-sm ${item.taken ? 'btn-primary' : 'btn-outline'}"
+                  ${!state.preCheckDone ? 'disabled style="opacity:0.45;"' : ''}
+                  onclick="toggleDose('${item.id}')">
+                  ${item.taken ? '✔ 已服用' : '打卡'}
+                </button>
+                ${!item.taken ? `
+                  <button class="btn btn-sm" style="background:#f1f5f9; color:#475569;"
+                    ${!state.preCheckDone ? 'disabled style="opacity:0.45;"' : ''}
+                    onclick="recordMissReason('${item.id}')">漏服</button>
+                ` : ''}
+              </div>
+            </div>
+          `).join("")}
+        `;
+        container.appendChild(groupDiv);
+      });
+    }
+
+    function toggleDose(id) {
+      if (!state.preCheckDone) return;
+      const prod = state.products.find(p => p.id === id);
+      if (!prod) return;
+      prod.taken = !prod.taken;
+      if (prod.taken) prod.missReason = "";
+      renderTracking();
+    }
+
+    function takeAllInMeal(mealKey) {
+      if (!state.preCheckDone) return;
+      state.products.filter(p => p.selected && p.meal === mealKey).forEach(p => {
+        p.taken = true;
+        p.missReason = "";
+      });
+      renderTracking();
+      showToast("已完成該時段全部保健品打卡！");
+    }
+
+    function recordMissReason(id) {
+      if (!state.preCheckDone) return;
+      const prod = state.products.find(p => p.id === id);
+      if (!prod) return;
+      const reasons = ["外出忘記攜帶", "腸胃稍微不適暫停", "忘記時間已過太久"];
+      const nextIdx = (reasons.indexOf(prod.missReason) + 1) % reasons.length;
+      prod.missReason = reasons[nextIdx];
+      renderTracking();
+      showToast("已記錄漏服原因：" + prod.missReason);
+    }
+
+    // ==================== 分頁 5：AI 與衛教 ====================
+    function applyAiAdjustment() {
+      const bComplex = state.products.find(p => p.id === "bcomplex");
+      if (bComplex) {
+        bComplex.meal = "breakfast";
+      }
+      state.aiApplied = true;
+      const btn = document.getElementById("applyAiBtn");
+      btn.textContent = "✔ 已將維生素 B 群調整至「🌅 早餐後」";
+      btn.className = "btn btn-outline";
+      renderRecommendations();
+      renderTracking();
+      showToast("已同步更新至第 4 步「🌅 早餐後」打卡清單！");
+    }
+
+    // ==================== 回診醫師一頁摘要 Modal ====================
+    function openDoctorModal() {
+      const sbp = document.getElementById("sbpInput").value;
+      const dbp = document.getElementById("dbpInput").value;
+      const hr = document.getElementById("hrInput").value;
+      const bmiText = document.getElementById("bmiBadge").textContent;
+      const chronicText = Array.from(state.selectedChronic).join("、") || "無";
+      const medText = state.medications.join("、") || "無";
+      const abnormalLabs = state.labs.filter(l => l.status === "abnormal").map(l => `${l.name}：${l.value} ${l.unit}`).join("；") || "無明顯異常";
+      const activeSupps = state.products.filter(p => p.selected).map(p => `${p.name}（${getMealLabel(p.meal)}）`).join("、") || "無";
+
+      document.getElementById("doctorSummaryContent").innerHTML = `
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:11px; margin-bottom:10px;">
+          <div><strong>• 基礎生理：</strong>${bmiText} ｜ 血壓 ${sbp}/${dbp} mmHg ｜ 心率 ${hr} bpm</div>
+          <div><strong>• 慢性病史：</strong>${chronicText}</div>
+        </div>
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:11px; margin-bottom:10px;">
+          <strong>• 目前使用處方／成藥：</strong><br/>${medText}
+        </div>
+        <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:11px; margin-bottom:10px;">
+          <strong>• 近期異常檢驗指標：</strong><br/>${abnormalLabs}
+        </div>
+        <div style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:12px; padding:11px;">
+          <strong>• 目前每日補充保健品：</strong><br/>${activeSupps}
+        </div>
+      `;
+      document.getElementById("doctorModal").classList.add("show");
+    }
+
+    function closeDoctorModal() {
+      document.getElementById("doctorModal").classList.remove("show");
+    }
+
+    // 啟動初始化
+    init();
+  </script>
+</body>
+</html>
